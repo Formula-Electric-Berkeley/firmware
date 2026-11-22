@@ -56,6 +56,7 @@ extern "C" {
 /* USER CODE END EM */
 extern osThreadId_t displayTaskHandle;
 extern osThreadId_t canPubTaskHandle;
+extern osThreadId_t ioTaskHandle;
 
 /* Exported function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -64,6 +65,7 @@ extern osThreadId_t canPubTaskHandle;
 
 void StartDisplayTask(void *argument);
 void StartCanPubTask(void *argument);
+void StartIoTask(void *argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 

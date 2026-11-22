@@ -1,5 +1,7 @@
-#include "App/DASH_IO.h"
+#include "App/DASH_IO.hpp"
+#include "main.h"
 #include "stm32u5xx_hal.h"
+#include "stm32u5xx_hal_gpio.h"
 
 static uint32_t end_buzzer_tick = 0;
 
@@ -16,15 +18,15 @@ static IO_States_t state = {.switch_coolant_pump = false,
 // MARK: Switches
 void FEB_IO_Update_GPIO(void)
 {
-  state.button_rtd = HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_15);
-  state.button_2 = HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_1);
-  state.button_3 = HAL_GPIO_ReadPin(GPIOC, GPIO_PIN_7);
-  state.button_4 = HAL_GPIO_ReadPin(GPIOI, GPIO_PIN_0);
+  state.button_rtd = HAL_GPIO_ReadPin(BUTTON1_GPIO_Port, BUTTON1_Pin);
+  state.button_2 = HAL_GPIO_ReadPin(BUTTON2_GPIO_Port, BUTTON2_Pin);
+  state.button_3 = HAL_GPIO_ReadPin(BUTTON3_GPIO_Port, BUTTON3_Pin);
+  state.button_4 = HAL_GPIO_ReadPin(BUTTON4_GPIO_Port, BUTTON4_Pin);
 
-  state.switch_coolant_pump = HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_10);
-  state.switch_radiator_fan = HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_5);
-  state.switch_accumulator_fans = HAL_GPIO_ReadPin(GPIOH, GPIO_PIN_5);
-  state.switch_logging = HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_10);
+  state.switch_coolant_pump = HAL_GPIO_ReadPin(SWITCH1_A_GPIO_Port, SWITCH1_A_Pin);
+  state.switch_radiator_fan = HAL_GPIO_ReadPin(SWITCH2_A_GPIO_Port, SWITCH2_A_Pin);
+  state.switch_accumulator_fans = HAL_GPIO_ReadPin(SWITCH3_A_GPIO_Port, SWITCH3_A_Pin);
+  state.switch_logging = HAL_GPIO_ReadPin(SWITCH4_A_GPIO_Port, SWITCH4_A_Pin);
 
   FEB_IO_Update_Buzzer();
 }
@@ -32,6 +34,7 @@ void FEB_IO_Update_GPIO(void)
 // MARK: Buzzer
 void FEB_IO_Set_Buzzer(bool new_state)
 {
+  // HAL_GPIO_WritePin(BUZZER_EN_GPIO_Port, BUZZER_EN_Pin, new_state ? GPIO_PIN_SET : GPIO_PIN_RESET);
   state.buzzer_enabled = new_state;
 }
 

@@ -88,6 +88,8 @@ void Error_Handler(void);
 #define R_RST_GPIO_Port GPIOF
 #define BUTTON4_Pin GPIO_PIN_0
 #define BUTTON4_GPIO_Port GPIOI
+#define BUZZER_EN_Pin GPIO_PIN_11
+#define BUZZER_EN_GPIO_Port GPIOH
 #define BUTTON2_Pin GPIO_PIN_1
 #define BUTTON2_GPIO_Port GPIOB
 #define R_CS_Pin GPIO_PIN_1

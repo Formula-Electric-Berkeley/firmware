@@ -58,6 +58,13 @@ const osThreadAttr_t canPubTask_attributes = {
   .priority = (osPriority_t) osPriorityHigh,
   .stack_size = 512 * 4
 };
+/* Definitions for ioTask */
+osThreadId_t ioTaskHandle;
+const osThreadAttr_t ioTask_attributes = {
+  .name = "ioTask",
+  .priority = (osPriority_t) osPriorityHigh1,
+  .stack_size = 512 * 4
+};
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -135,6 +142,9 @@ void MX_FREERTOS_Init(void) {
   /* creation of canPubTask */
   canPubTaskHandle = osThreadNew(StartCanPubTask, NULL, &canPubTask_attributes);
 
+  /* creation of ioTask */
+  ioTaskHandle = osThreadNew(StartIoTask, NULL, &ioTask_attributes);
+
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
   /* USER CODE END RTOS_THREADS */
@@ -178,6 +188,24 @@ __weak void StartCanPubTask(void *argument)
     osDelay(1);
   }
   /* USER CODE END canPubTask */
+}
+
+/* USER CODE BEGIN Header_StartIoTask */
+/**
+* @brief Function implementing the ioTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_StartIoTask */
+__weak void StartIoTask(void *argument)
+{
+  /* USER CODE BEGIN ioTask */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END ioTask */
 }
 
 /* Private application code --------------------------------------------------*/

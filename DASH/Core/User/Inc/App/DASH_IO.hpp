@@ -1,9 +1,7 @@
 #pragma once
 
-#include <stdint.h>
-#include <stdbool.h>
+#include <cstdint>
 
-/* Modular handlers */
 void FEB_IO_Update_GPIO(void);
 void FEB_IO_Update_Buzzer(void);
 void FEB_IO_Play_Buzzer(uint32_t duration);

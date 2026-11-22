@@ -2,13 +2,12 @@
 
 /**
  ******************************************************************************
- * @file           : DASH_UI.h
- * @brief          : LVGL bring-up updating subjects
+ * @file           : FEB_RTD.hpp
+ * @brief          : RTD State Handler
  * @author         : Formula Electric @ Berkeley
  ******************************************************************************
  */
 
-#include <stdint.h>
+void FEB_State_Update_RTD(void);
 
-void DASH_UI_Init();
-uint32_t DASH_UI_Update();
+bool FEB_State_GetLastRTD(void);

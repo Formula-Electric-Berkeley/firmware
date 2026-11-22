@@ -8,7 +8,7 @@
 
 #include "feb_can.hpp"
 #include "feb_can_traits.hpp"
-#include "App/DASH_IO.h"
+#include "App/DASH_IO.hpp"
 
 namespace fc = feb::can;
 namespace fm = feb::can::msg;

@@ -6,7 +6,7 @@
  ******************************************************************************
  */
 
-#include "DASH_UI.h"
+#include "App/DASH_UI.hpp"
 #include "UI_gen.h"
 #include "feb_can.hpp"
 #include "feb_can_traits.hpp"
@@ -14,8 +14,6 @@
 #include "lvgl_port_display.h"
 #include "lvgl_port_touch.h"
 #include "UI.h"
-#include "main.h"
-#include "stm32u5xx_hal_gpio.h"
 #include <cstdint>
 #include <string>
 
@@ -41,13 +39,6 @@ uint32_t DASH_UI_Update()
                      fc::rx<fm::M192CommandMessage>.age_ms() < 100
                          ? fc::rx<fm::M192CommandMessage>.v().vcu_inv_torque_command * 100 / 2200
                          : 67);
-
-  // lv_subject_set_int(subject_switches_off,
-  //                    ((uint8_t)!HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_10)) + !HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_5) +
-  //                        !HAL_GPIO_ReadPin(GPIOH, GPIO_PIN_5) + !HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_10));
-  // lv_subject_set_int(subject_switches_on,
-  //                    ((uint8_t)!HAL_GPIO_ReadPin(GPIOG, GPIO_PIN_9)) + !HAL_GPIO_ReadPin(GPIOB, GPIO_PIN_10) +
-  //                        !HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_8) + !HAL_GPIO_ReadPin(GPIOH, GPIO_PIN_4));
 
   return lv_timer_handler();
 }
