@@ -36,7 +36,7 @@ uint32_t DASH_UI_Update()
 {
   lv_subject_set_int(subject_wheel_speed, fc::rx<fm::WssRear>.fresh() ? fc::rx<fm::WssRear>.v().wss_left / 100 : 67);
   lv_subject_set_int(subject_torque_percent,
-                     fc::rx<fm::M192CommandMessage>.age_ms() < 100
+                     fc::rx<fm::M192CommandMessage>.age_ms() < 500
                          ? fc::rx<fm::M192CommandMessage>.v().vcu_inv_torque_command * 100 / 2200
                          : 67);
 

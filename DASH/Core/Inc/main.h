@@ -75,6 +75,8 @@ void Error_Handler(void);
 #define CTP_RST_GPIO_Port GPIOE
 #define SWITCH4_B_Pin GPIO_PIN_4
 #define SWITCH4_B_GPIO_Port GPIOH
+#define CAN1_STANDBY_Pin GPIO_PIN_6
+#define CAN1_STANDBY_GPIO_Port GPIOI
 #define SWITCH4_A_Pin GPIO_PIN_10
 #define SWITCH4_A_GPIO_Port GPIOA
 #define CTP_INT_Pin GPIO_PIN_6
