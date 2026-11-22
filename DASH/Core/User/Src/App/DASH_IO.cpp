@@ -18,15 +18,15 @@ static IO_States_t state = {.switch_coolant_pump = false,
 // MARK: Switches
 void FEB_IO_Update_GPIO(void)
 {
-  state.button_rtd = HAL_GPIO_ReadPin(BUTTON1_GPIO_Port, BUTTON1_Pin);
-  state.button_2 = HAL_GPIO_ReadPin(BUTTON2_GPIO_Port, BUTTON2_Pin);
-  state.button_3 = HAL_GPIO_ReadPin(BUTTON3_GPIO_Port, BUTTON3_Pin);
-  state.button_4 = HAL_GPIO_ReadPin(BUTTON4_GPIO_Port, BUTTON4_Pin);
+  state.button_3 = !HAL_GPIO_ReadPin(BUTTON1_GPIO_Port, BUTTON1_Pin);
+  state.button_2 = !HAL_GPIO_ReadPin(BUTTON2_GPIO_Port, BUTTON2_Pin);
+  state.button_rtd = !HAL_GPIO_ReadPin(BUTTON3_GPIO_Port, BUTTON3_Pin);
+  state.button_4 = !HAL_GPIO_ReadPin(BUTTON4_GPIO_Port, BUTTON4_Pin);
 
-  state.switch_coolant_pump = HAL_GPIO_ReadPin(SWITCH1_A_GPIO_Port, SWITCH1_A_Pin);
-  state.switch_radiator_fan = HAL_GPIO_ReadPin(SWITCH2_A_GPIO_Port, SWITCH2_A_Pin);
-  state.switch_accumulator_fans = HAL_GPIO_ReadPin(SWITCH3_A_GPIO_Port, SWITCH3_A_Pin);
-  state.switch_logging = HAL_GPIO_ReadPin(SWITCH4_A_GPIO_Port, SWITCH4_A_Pin);
+  state.switch_coolant_pump = !HAL_GPIO_ReadPin(SWITCH1_A_GPIO_Port, SWITCH1_A_Pin);
+  state.switch_radiator_fan = !HAL_GPIO_ReadPin(SWITCH2_A_GPIO_Port, SWITCH2_A_Pin);
+  state.switch_accumulator_fans = !HAL_GPIO_ReadPin(SWITCH3_A_GPIO_Port, SWITCH3_A_Pin);
+  state.switch_logging = !HAL_GPIO_ReadPin(SWITCH4_A_GPIO_Port, SWITCH4_A_Pin);
 
   FEB_IO_Update_Buzzer();
 }
