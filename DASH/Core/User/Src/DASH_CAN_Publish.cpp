@@ -9,6 +9,7 @@
 #include "feb_can.hpp"
 #include "feb_can_traits.hpp"
 #include "App/DASH_IO.hpp"
+#include "App/DASH_RTD.hpp"
 
 namespace fc = feb::can;
 namespace fm = feb::can::msg;
@@ -28,7 +29,7 @@ bool fill_dash_state(feb_can_dash_state_t &m)
   m.switch3 = state.switch_radiator_fan;
   m.switch4 = state.switch_logging;
   m.buzzer = m.buzzer;
-  m.ready_to_drive = m.ready_to_drive;
+  m.ready_to_drive = FEB_State_GetLastRTD();
 
   return true;
 }

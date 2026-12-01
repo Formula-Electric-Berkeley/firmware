@@ -42,8 +42,7 @@ void FEB_State_Update_RTD(void)
     return;
   }
 
-  if (fc::rx<fm::Brake>.fresh() && fc::rx<fm::BmsState>.fresh() &&
-      (fc::rx<fm::Brake>.v().brake_position > RTD_BRAKE_THRESHOLD) && states.button_rtd)
+  if ((fc::rx<fm::Brake>.v().brake_position > RTD_BRAKE_THRESHOLD) && states.button_rtd)
   {
     if (!rtd_timer_armed)
     {

@@ -1,4 +1,5 @@
 #include "App/DASH_IO.hpp"
+#include "App/DASH_RTD.hpp"
 #include "main.h"
 #include "stm32u5xx_hal.h"
 #include "stm32u5xx_hal_gpio.h"
@@ -34,7 +35,7 @@ void FEB_IO_Update_GPIO(void)
 // MARK: Buzzer
 void FEB_IO_Set_Buzzer(bool new_state)
 {
-  // HAL_GPIO_WritePin(BUZZER_EN_GPIO_Port, BUZZER_EN_Pin, new_state ? GPIO_PIN_SET : GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(BUZZER_EN_GPIO_Port, BUZZER_EN_Pin, new_state ? GPIO_PIN_SET : GPIO_PIN_RESET);
   state.buzzer_enabled = new_state;
 }
 
