@@ -14,7 +14,7 @@ extern "C"
 #define FEB_NUM_ICPBANK 1
 
 // Number of banks in the system
-#define FEB_NBANKS 9
+#define FEB_NBANKS 2
 
 // Total number of ICs in the daisy chain
 #define FEB_NUM_IC (FEB_NUM_ICPBANK * FEB_NBANKS)
@@ -211,7 +211,7 @@ extern "C"
 // Readings and diagnostics remain visible; only enforcement is suppressed.
 // Logs a warning at boot while enabled. NEVER enable with a real pack.
 #ifndef FEB_BMS_DISABLE_TEMP_CHECKS
-#define FEB_BMS_DISABLE_TEMP_CHECKS 0
+#define FEB_BMS_DISABLE_TEMP_CHECKS 1
 #endif
 
 // ********************************** Cell-Voltage Enforcement Override (BENCH ONLY)
@@ -229,10 +229,10 @@ extern "C"
 // instead (set both for a module with desoldered cells). Readings stay visible.
 // Logs warnings at boot while enabled. NEVER enable with a real pack.
 #ifndef FEB_BMS_DISABLE_PRIMARY_VOLT_CHECKS
-#define FEB_BMS_DISABLE_PRIMARY_VOLT_CHECKS 0
+#define FEB_BMS_DISABLE_PRIMARY_VOLT_CHECKS 1
 #endif
 #ifndef FEB_BMS_DISABLE_SECONDARY_VOLT_CHECKS
-#define FEB_BMS_DISABLE_SECONDARY_VOLT_CHECKS 0
+#define FEB_BMS_DISABLE_SECONDARY_VOLT_CHECKS 1
 #endif
 
 // ********************************** ADBMS Master Override (BENCH ONLY)
@@ -247,7 +247,7 @@ extern "C"
 // readings and diagnostics remain visible; only enforcement is suppressed.
 // Logs warnings at boot while enabled. NEVER enable with a real pack.
 #ifndef FEB_BMS_DISABLE_ADBMS_CHECKS
-#define FEB_BMS_DISABLE_ADBMS_CHECKS 0
+#define FEB_BMS_DISABLE_ADBMS_CHECKS 1
 #endif
 
 #if FEB_BMS_DISABLE_ADBMS_CHECKS

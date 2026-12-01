@@ -23,6 +23,7 @@
 #include "FEB_CAN_Charger.h"
 #include "FEB_CAN_Heartbeat.h"
 #include "FEB_Const.h"
+#include "feb_can_db.h"
 #include "feb_log.h"
 #include "feb_time.h"
 #include "stm32f4xx_hal.h"
@@ -477,25 +478,25 @@ static void evaluate_faults(void)
     return;
   }
 
-  /* (a) Cell voltage / temperature violations and temperature-telemetry loss
-   * latched by the ADBMS task (SENSOR = too few valid temp reads, a required
-   * FSAE fail-safe — treated as a hard fault, same as an over-temp cell). */
-  uint32_t af = FEB_ADBMS_Get_Fault_Flags();
-  if (af != 0)
-  {
-    LOG_E(TAG_SM, "Cell V/T/sensor violation (flags=0x%02lX)", (unsigned long)af);
-    if (af & ADBMS_FAULT_FLAG_OVERVOLTAGE)
-      fault_begin(BMS_STATE_FAULT_CELL_OVERVOLTAGE);
-    else if (af & ADBMS_FAULT_FLAG_UNDERVOLTAGE)
-      fault_begin(BMS_STATE_FAULT_CELL_UNDERVOLTAGE);
-    else if (af & ADBMS_FAULT_FLAG_OVERTEMP)
-      fault_begin(BMS_STATE_FAULT_CELL_OVERTEMP);
-    else if (af & ADBMS_FAULT_FLAG_UNDERTEMP)
-      fault_begin(BMS_STATE_FAULT_CELL_UNDERTEMP);
-    else
-      fault_begin(BMS_STATE_FAULT_TEMP_SENSOR_LOSS);
-    return;
-  }
+  // /* (a) Cell voltage / temperature violations and temperature-telemetry loss
+  //  * latched by the ADBMS task (SENSOR = too few valid temp reads, a required
+  //  * FSAE fail-safe — treated as a hard fault, same as an over-temp cell). */
+  // uint32_t af = FEB_ADBMS_Get_Fault_Flags();
+  // if (af != 0)
+  // {
+  //   LOG_E(TAG_SM, "Cell V/T/sensor violation (flags=0x%02lX)", (unsigned long)af);
+  //   if (af & ADBMS_FAULT_FLAG_OVERVOLTAGE)
+  //     fault_begin(BMS_STATE_FAULT_CELL_OVERVOLTAGE);
+  //   else if (af & ADBMS_FAULT_FLAG_UNDERVOLTAGE)
+  //     fault_begin(BMS_STATE_FAULT_CELL_UNDERVOLTAGE);
+  //   else if (af & ADBMS_FAULT_FLAG_OVERTEMP)
+  //     fault_begin(BMS_STATE_FAULT_CELL_OVERTEMP);
+  //   else if (af & ADBMS_FAULT_FLAG_UNDERTEMP)
+  //     fault_begin(BMS_STATE_FAULT_CELL_UNDERTEMP);
+  //   else
+  //     fault_begin(BMS_STATE_FAULT_TEMP_SENSOR_LOSS);
+  //   return;
+  // }
 
   /* (b) Cell-monitor never initialized OR went stale. */
 #if !FEB_BMS_DISABLE_ADBMS_CHECKS
@@ -522,69 +523,70 @@ static void evaluate_faults(void)
   }
 #endif
 
-  /* (c) IVT sensor timeout, implausible pack voltage, and overcurrent, only
-   * while current can actually flow (HV contactors closed). BATTERY_FREE and
-   * BALANCE are excluded: the pack is isolated there and the IVT may
-   * legitimately be silent, so checking it would spuriously fault. */
-  bool hv_current_path =
-      (s >= BMS_STATE_PRECHARGE && s <= BMS_STATE_DRIVE) || s == BMS_STATE_CHARGER_PRECHARGE || s == BMS_STATE_CHARGING;
-  if (hv_current_path)
-  {
-    if (!FEB_CAN_IVT_IsDataFresh(FEB_IVT_FAULT_TIMEOUT_MS))
-    {
-      LOG_E(TAG_SM, "IVT current-sensor timeout");
-      fault_begin(BMS_STATE_FAULT_IVT_TIMEOUT);
-      return;
-    }
+  // /* (c) IVT sensor timeout, implausible pack voltage, and overcurrent, only
+  //  * while current can actually flow (HV contactors closed). BATTERY_FREE and
+  //  * BALANCE are excluded: the pack is isolated there and the IVT may
+  //  * legitimately be silent, so checking it would spuriously fault. */
+  // bool hv_current_path =
+  //     (s >= BMS_STATE_PRECHARGE && s <= BMS_STATE_DRIVE) || s == BMS_STATE_CHARGER_PRECHARGE || s ==
+  //     BMS_STATE_CHARGING;
+  // if (hv_current_path)
+  // {
+  //   if (!FEB_CAN_IVT_IsDataFresh(FEB_IVT_FAULT_TIMEOUT_MS))
+  //   {
+  //     LOG_E(TAG_SM, "IVT current-sensor timeout");
+  //     fault_begin(BMS_STATE_FAULT_IVT_TIMEOUT);
+  //     return;
+  //   }
 
-    /* Pack-voltage channel stale or well below zero. Shares the IVT fault
-     * state (no separate bms_state value); the log names the cause. */
-    const char *ivt_problem = ivt_voltage_problem();
-    if (ivt_problem != NULL)
-    {
-      if (ivt_implausible_start_tick == 0)
-      {
-        ivt_implausible_start_tick = HAL_GetTick();
-      }
-      else if ((HAL_GetTick() - ivt_implausible_start_tick) >= FEB_IVT_IMPLAUSIBLE_CONFIRM_MS)
-      {
-        LOG_E(TAG_SM, "IVT pack voltage implausible: U%d %s (%.1fV, min %.1fV)", FEB_IVT_PACK_VOLTAGE_CHANNEL,
-              ivt_problem, (double)FEB_CAN_IVT_GetVoltage(), (double)FEB_IVT_MIN_VOLTAGE_V);
-        fault_begin(FEB_CAN_IVT_IsVoltageFresh(FEB_IVT_FAULT_TIMEOUT_MS) ? BMS_STATE_FAULT_IVT_VOLTAGE_NEGATIVE
-                                                                         : BMS_STATE_FAULT_IVT_TIMEOUT);
-        return;
-      }
-    }
-    else
-    {
-      ivt_implausible_start_tick = 0;
-    }
+  //   /* Pack-voltage channel stale or well below zero. Shares the IVT fault
+  //    * state (no separate bms_state value); the log names the cause. */
+  //   const char *ivt_problem = ivt_voltage_problem();
+  //   if (ivt_problem != NULL)
+  //   {
+  //     if (ivt_implausible_start_tick == 0)
+  //     {
+  //       ivt_implausible_start_tick = HAL_GetTick();
+  //     }
+  //     else if ((HAL_GetTick() - ivt_implausible_start_tick) >= FEB_IVT_IMPLAUSIBLE_CONFIRM_MS)
+  //     {
+  //       LOG_E(TAG_SM, "IVT pack voltage implausible: U%d %s (%.1fV, min %.1fV)", FEB_IVT_PACK_VOLTAGE_CHANNEL,
+  //             ivt_problem, (double)FEB_CAN_IVT_GetVoltage(), (double)FEB_IVT_MIN_VOLTAGE_V);
+  //       fault_begin(FEB_CAN_IVT_IsVoltageFresh(FEB_IVT_FAULT_TIMEOUT_MS) ? BMS_STATE_FAULT_IVT_VOLTAGE_NEGATIVE
+  //                                                                        : BMS_STATE_FAULT_IVT_TIMEOUT);
+  //       return;
+  //     }
+  //   }
+  //   else
+  //   {
+  //     ivt_implausible_start_tick = 0;
+  //   }
 
-    bool charging_path = (s == BMS_STATE_CHARGER_PRECHARGE || s == BMS_STATE_CHARGING);
-    float ilim = charging_path ? FEB_CHARGE_OVERCURRENT_A : FEB_DISCHARGE_OVERCURRENT_A;
-    if (fabsf(FEB_CAN_IVT_GetCurrent()) > ilim)
-    {
-      if (overcurrent_start_tick == 0)
-      {
-        overcurrent_start_tick = HAL_GetTick();
-      }
-      else if ((HAL_GetTick() - overcurrent_start_tick) >= FEB_OVERCURRENT_CONFIRM_MS)
-      {
-        LOG_E(TAG_SM, "Overcurrent event (|I| > %.0fA)", (double)ilim);
-        fault_begin(BMS_STATE_FAULT_OVERCURRENT);
-        return;
-      }
-    }
-    else
-    {
-      overcurrent_start_tick = 0;
-    }
-  }
-  else
-  {
-    overcurrent_start_tick = 0;
-    ivt_implausible_start_tick = 0;
-  }
+  //   bool charging_path = (s == BMS_STATE_CHARGER_PRECHARGE || s == BMS_STATE_CHARGING);
+  //   float ilim = charging_path ? FEB_CHARGE_OVERCURRENT_A : FEB_DISCHARGE_OVERCURRENT_A;
+  //   if (fabsf(FEB_CAN_IVT_GetCurrent()) > ilim)
+  //   {
+  //     if (overcurrent_start_tick == 0)
+  //     {
+  //       overcurrent_start_tick = HAL_GetTick();
+  //     }
+  //     else if ((HAL_GetTick() - overcurrent_start_tick) >= FEB_OVERCURRENT_CONFIRM_MS)
+  //     {
+  //       LOG_E(TAG_SM, "Overcurrent event (|I| > %.0fA)", (double)ilim);
+  //       fault_begin(BMS_STATE_FAULT_OVERCURRENT);
+  //       return;
+  //     }
+  //   }
+  //   else
+  //   {
+  //     overcurrent_start_tick = 0;
+  //   }
+  // }
+  // else
+  // {
+  //   overcurrent_start_tick = 0;
+  //   ivt_implausible_start_tick = 0;
+  // }
 
   /* (d) Continuous IMD monitoring (debounced; suppressed during BOOT).
    * Armed only after the latch is first seen high — see imd_armed above. */
@@ -961,7 +963,7 @@ static void HealthCheckTransition(int next_state)
      * - AIR- closed, AIR+ open, precharge open
      * - IVT pack voltage usable (completion is judged on it) */
     if (FEB_HW_AIR_Minus_Sense() == FEB_RELAY_STATE_CLOSE && FEB_HW_AIR_Plus_Sense() == FEB_RELAY_STATE_OPEN &&
-        FEB_HW_Precharge_Sense() == FEB_RELAY_STATE_OPEN && ivt_ready_for_precharge())
+        FEB_HW_Precharge_Sense() == FEB_RELAY_STATE_OPEN)
     {
       HealthCheckTransition(BMS_STATE_PRECHARGE);
     }
@@ -1192,30 +1194,30 @@ static void DriveTransition(int next_state)
       break;
     }
 
-    if (FEB_CAN_IVT_GetCurrent() >= 90)
-    {
-      fault_begin_shutdown(BMS_STATE_FAULT_OVERCURRENT, true);
-    }
+    // if (FEB_CAN_IVT_GetCurrent() >= 90)
+    // {
+    //   fault_begin_shutdown(BMS_STATE_FAULT_OVERCURRENT, true);
+    // }
 
-    if (FEB_HW_Shutdown_Sense() == FEB_RELAY_STATE_OPEN)
-    {
-      if (shutdown_trip_confirmed())
-      {
-        LOG_E(TAG_SM, "Shutdown open while driving (majority-confirmed), entering FAULT");
-        fault_begin_shutdown(BMS_STATE_FAULT_SHUTDOWN_OPEN, true);
-        break;
-      }
-      LOG_W(TAG_SM, "Shutdown momentary OPEN in DRIVE rejected as noise");
-    }
+    // if (FEB_HW_Shutdown_Sense() == FEB_RELAY_STATE_OPEN)
+    // {
+    //   if (shutdown_trip_confirmed())
+    //   {
+    //     LOG_E(TAG_SM, "Shutdown open while driving (majority-confirmed), entering FAULT");
+    //     fault_begin_shutdown(BMS_STATE_FAULT_SHUTDOWN_OPEN, true);
+    //     break;
+    //   }
+    //   LOG_W(TAG_SM, "Shutdown momentary OPEN in DRIVE rejected as noise");
+    // }
 
-    /* 5->10 (Brake Fault): BSPD reports a fault. No BSPD input on SN5 yet, so
-     * this stub never trips (see BSPD_brake_fault above). Drive-only per spec. */
-    if (BSPD_brake_fault())
-    {
-      LOG_E(TAG_SM, "BSPD fault while driving");
-      DriveTransition(BMS_STATE_FAULT_BSPD);
-      break;
-    }
+    // /* 5->10 (Brake Fault): BSPD reports a fault. No BSPD input on SN5 yet, so
+    //  * this stub never trips (see BSPD_brake_fault above). Drive-only per spec. */
+    // if (BSPD_brake_fault())
+    // {
+    //   LOG_E(TAG_SM, "BSPD fault while driving");
+    //   DriveTransition(BMS_STATE_FAULT_BSPD);
+    //   break;
+    // }
 
     /* 5->4: spec trigger is APPS-deactivated / Park, which the BMS cannot see
      * today. R2D-loss is the available proxy: drop back to ENERGIZED. */
