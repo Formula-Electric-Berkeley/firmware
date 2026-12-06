@@ -80,12 +80,12 @@ FEB_Relay_State_t FEB_HW_Precharge_Sense(void)
 
 FEB_Relay_State_t FEB_HW_Shutdown_Sense(void)
 {
-  return (FEB_Relay_State_t)HAL_GPIO_ReadPin(IN_ON_IND_GPIO_Port, IN_ON_IND_Pin);
+  return (FEB_Relay_State_t)HAL_GPIO_ReadPin(PRE_ON_IND_GPIO_Port, PRE_ON_IND_Pin);
 }
 
 FEB_Relay_State_t FEB_HW_IMD_Sense(void)
 {
-  return (FEB_Relay_State_t)HAL_GPIO_ReadPin(IN_ON_IND_GPIO_Port, IN_ON_IND_Pin);
+  return (FEB_Relay_State_t)HAL_GPIO_ReadPin(IMD_ON_IND_GPIO_Port, IMD_ON_IND_Pin);
 }
 
 bool FEB_HW_Reset_Button_Pressed(void)
